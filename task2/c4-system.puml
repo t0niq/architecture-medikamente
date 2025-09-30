@@ -1,0 +1,43 @@
+@startuml
+' C4: context level + theme
+!NEW_C4_STYLE = 1
+!include ./c4/C4_Context.puml
+
+LAYOUT_LEFT_RIGHT()
+' If Cyrillic looks bad locally, set a font:
+' skinparam defaultFontName "DejaVu Sans"
+
+' People
+Person(patient, "Пациент", "Записывается, получает напоминания, видит только свои данные")
+Person(receptionist, "Ресепшен", "Управляет расписанием, звонками, подтверждениями")
+Person(doctor, "Врач", "Ведёт приёмы, видит мед.данные своих пациентов")
+Person(cashier, "Кассир", "Платёж, чек, сверки")
+Person(accountant, "Бухгалтер", "Бухучёт, зарплата, отчётность")
+Person(itadmin, "IT-админ", "Поддержка, безопасность, аудит")
+
+' Focal system
+System(med, "Платформа «Медикаменте»", "Целевая интегрированная система")
+
+' Surrounding systems (externals render with dashed border in C4)
+System_Ext(oneCAcc, "1С:Бухгалтерия", "Клиент-сервер")
+System_Ext(oneCInv, "1С:Торговля и склад", "Клиент-сервер")
+System_Ext(kkm, "ККМ/ОФД", "Фискальные операции")
+System_Ext(lab, "Лаборатория", "Внешний контрагент")
+System_Ext(exchangeSys, "Exchange/Email", "Корпоративная почта")
+
+' High-level relationships
+Rel(patient, med, "Запись/ЛК", "HTTPS/TLS + OIDC")
+Rel(receptionist, med, "Операции ресепшена", "HTTPS/TLS + OIDC")
+Rel(doctor, med, "Ведение приёма", "HTTPS/TLS + OIDC")
+Rel(cashier, med, "Платежи/сверка", "TLS + IdP")
+Rel(accountant, oneCAcc, "Учёт/отчётность", "LAN/TLS")
+Rel(itadmin, med, "Мониторинг/аудит", "TLS")
+
+Rel(med, oneCAcc, "Сверки/реестры", "TLS")
+Rel(oneCInv, oneCAcc, "Учёт ТМЦ", "TLS")
+Rel(med, kkm, "Чеки/оплаты", "TLS")
+Rel(lab, med, "Результаты анализов (через SFX)", "HTTPS + подпись/хэш")
+Rel(exchangeSys, med, "Почтовые взаимодействия/DLP", "TLS")
+
+SHOW_LEGEND()
+@enduml
